@@ -1,1 +1,1 @@
-export type DialogType = "leave" | "report" | "editEntry";
+export type DialogType = "leave" | "report" | "editEntry" | "leaveDetails";

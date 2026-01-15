@@ -3,12 +3,14 @@
 import { FC } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { EditEntryDialogContent } from "./EditEntryDialogContent";
+import { LeaveDetailsDialogContent } from "./LeaveDetailsDialogContent";
 import { LeaveDialogContent } from "./LeaveDialogContent";
 import { ReportDialogContent } from "./ReportDialogContent";
 import { DialogType } from "./types";
 import {
   AppDialogProps,
   EditEntryDialogProps,
+  LeaveDetailsDialogProps,
   LeaveDialogProps,
   ReportDialogProps,
 } from "./interfaces";
@@ -50,6 +52,17 @@ const dialogResolvers: Record<DialogType, DialogResolver> = {
         entry={entry}
         projects={projects}
         onSubmit={onSubmit}
+        onClose={onClose}
+      />
+    );
+  },
+  leaveDetails: (props, onClose) => {
+    const { leave, onCancel } = props as LeaveDetailsDialogProps;
+
+    return (
+      <LeaveDetailsDialogContent
+        leave={leave}
+        onCancel={onCancel}
         onClose={onClose}
       />
     );

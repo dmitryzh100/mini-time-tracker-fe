@@ -2,12 +2,12 @@
 
 import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useRequireAuth } from "@common/hooks";
 import { ROUTES } from "@common/constants";
 import {
   CalendarDay,
+  Leave,
   TimeEntry,
   TimeEntryCreateDto,
   TimeEntryUpdateDto,
@@ -31,7 +31,7 @@ export function CalendarPage(): React.ReactElement {
   const { isLoading: isAuthLoading, isAuthenticated } = useRequireAuth();
   const { year, month, goToPreviousMonth, goToNextMonth } = useMonthNavigation();
   const { projects, isLoading: isProjectsLoading } = useProjects({ enabled: isAuthenticated });
-  const { leaves, isLoading: isLeavesLoading, createLeave } = useLeaves({ enabled: isAuthenticated });
+  const { leaves, isLoading: isLeavesLoading, createLeave, deleteLeave } = useLeaves({ enabled: isAuthenticated });
   const {
     calendarMonth,
     isLoading: isEntriesLoading,
@@ -49,6 +49,8 @@ export function CalendarPage(): React.ReactElement {
   const [selectedLeaveType, setSelectedLeaveType] = useState<LeaveType>(LeaveType.DAY_OFF);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<TimeEntry | null>(null);
+  const [isLeaveDetailsDialogOpen, setIsLeaveDetailsDialogOpen] = useState(false);
+  const [selectedLeave, setSelectedLeave] = useState<Leave | null>(null);
 
   const selectedDay = useMemo((): CalendarDay | null => {
     if (!selectedDayString || !calendarMonth) {
@@ -60,9 +62,8 @@ export function CalendarPage(): React.ReactElement {
 
   const handleDayClick = useCallback((day: CalendarDay): void => {
     if (day.leave) {
-      toast.info(day.leave.type === LeaveType.SICK_LEAVE ? "Sick Leave" : "Day Off", {
-        description: day.leave.reason || "No reason provided",
-      });
+      setSelectedLeave(day.leave);
+      setIsLeaveDetailsDialogOpen(true);
 
       return;
     }
@@ -136,6 +137,13 @@ export function CalendarPage(): React.ReactElement {
     await signOut();
     router.push(ROUTES.LOGIN);
   }, [signOut, router]);
+
+  const handleCancelLeave = useCallback(
+    async (id: number): Promise<void> => {
+      await deleteLeave(id);
+    },
+    [deleteLeave]
+  );
 
   if (isAuthLoading) {
     return (
@@ -225,6 +233,16 @@ export function CalendarPage(): React.ReactElement {
             entry={editingEntry}
             projects={projects}
             onSubmit={handleUpdateEntry}
+          />
+        )}
+
+        {selectedLeave && (
+          <AppDialog
+            dialogType="leaveDetails"
+            open={isLeaveDetailsDialogOpen}
+            onOpenChange={setIsLeaveDetailsDialogOpen}
+            leave={selectedLeave}
+            onCancel={handleCancelLeave}
           />
         )}
       </div>

@@ -1,4 +1,5 @@
 import {
+  Leave,
   LeaveType,
   CreateLeaveDto,
   Project,
@@ -34,4 +35,14 @@ export interface EditEntryDialogProps extends BaseDialogProps {
   onSubmit: (id: number, data: TimeEntryUpdateDto) => Promise<void>;
 }
 
-export type AppDialogProps = LeaveDialogProps | ReportDialogProps | EditEntryDialogProps;
+export interface LeaveDetailsDialogProps extends BaseDialogProps {
+  dialogType: "leaveDetails";
+  leave: Leave;
+  onCancel: (id: number) => Promise<void>;
+}
+
+export type AppDialogProps =
+  | LeaveDialogProps
+  | ReportDialogProps
+  | EditEntryDialogProps
+  | LeaveDetailsDialogProps;
